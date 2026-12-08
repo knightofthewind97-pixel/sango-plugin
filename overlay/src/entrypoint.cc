@@ -36,6 +36,9 @@
 #include "net/remote_avatars.h"
 #include "ui/page/pages.h"
 #include "ui/painter.h"
+#include "overworld/constant/model.h"
+#include "overworld/native/model_manager.h"
+#include "overworld/patch/overworld.h"
 
 namespace script {
 void Install();
@@ -75,6 +78,11 @@ void Initialize() {
 #ifdef GAME_ORAS
   net::RemoteAvatars::Initialize();
 #endif
+  overworld::Overworld::GetInstance().on_overworld_load.Subscribe([]() {
+  if (auto* manager = overworld::ModelManager::GetInstanceOrNull()) {
+    manager->GetPlayer().model_id = overworld::ModelId::kZinnia;
+  }
+});
 
   plugin::OpenMenu(ui::MainAppPainter::GetInstance(), ui::LoadTopPage);
   plugin::Start(EveryFrame);

@@ -78,9 +78,18 @@ void Initialize() {
 #ifdef GAME_ORAS
   net::RemoteAvatars::Initialize();
 #endif
-  overworld::Overworld::GetInstance().on_overworld_load.Subscribe([]() {
-  if (auto* manager = overworld::ModelManager::GetInstanceOrNull()) {
-    manager->GetPlayer().model_id = overworld::ModelId::kZinnia;
+ overworld::Overworld::GetInstance().on_overworld_load.Subscribe([]() {
+  auto* manager = overworld::ModelManager::GetInstanceOrNull();
+  if (!manager) return;
+  auto& player = manager->GetPlayer();
+  if (!player.IsUsed()) return;
+  auto current_id = player.GetModelResource().model_id;
+  if (current_id == overworld::ModelId::kZinnia) return;
+  for (u32 i = 0; i < overworld::ModelManager::kMaxModels; i++) {
+    auto& resource = manager->GetResource(i);
+    if (resource.model_id == current_id) {
+      resource.model_id = overworld::ModelId::kZinnia;
+    }
   }
 });
 
